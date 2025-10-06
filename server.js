@@ -65,6 +65,57 @@ app.post("/api/suppliers", async (req, res) => {
     res.status(500).json({ error: "Failed to add supplier" });
   }
 });
+app.get("/api/categories", async (req, res) => {
+  try {
+    const result = await pool.request().query("SELECT name FROM Categories");
+    const categories = result.recordset.map(row => row.name);
+    res.json(categories);
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Error fetching categories");
+  }
+});
+
+
+// إضافة فئة جديدة
+app.post("/api/categories", async (req, res) => {
+  const { name } = req.body;
+  try {
+    const [result] = await pool.query(
+      "INSERT INTO categories (name) VALUES (?)",
+      [name]
+    );
+    res.json({ id: result.insertId, name });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Failed to add category" });
+  }
+});
+
+// تعديل فئة
+app.put("/api/categories/:id", async (req, res) => {
+  const { id } = req.params;
+  const { name } = req.body;
+  try {
+    await pool.query("UPDATE categories SET name = ? WHERE id = ?", [name, id]);
+    res.json({ id, name });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Failed to update category" });
+  }
+});
+
+// حذف فئة
+app.delete("/api/categories/:id", async (req, res) => {
+  const { id } = req.params;
+  try {
+    await pool.query("DELETE FROM categories WHERE id = ?", [id]);
+    res.json({ message: "Category deleted" });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Failed to delete category" });
+  }
+});
 
 
 const PORT = 5000;
